@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transacciones | Alke Wallet</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <!-- Fontawesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+
+    <!-- Estilo css-->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+
+    <header class="app-header d-flex justify-content-between align-items-center">
+        <a href="menu.html" class="btn btn-light btn-sm">
+            <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <h1>Movimientos</h1>
+        <button class="btn btn-danger btn-sm" id="logout">
+            <i class="fa-solid fa-power-off"></i>
+        </button>
+    </header>
+
+    <main class="app-main transactions-main">
+        <section class="container">
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-8 col-lg-5">
+
+                    <div class="balance-card mb-4">
+                        <p>Saldo actual</p>
+                        <h2 class="saldo">$0</h2>
+                    </div>
+
+                    <div class="glass-card">
+                        <h2 class="mb-3">Historial de transacciones</h2>
+
+                        <div class="mb-3">
+                            <input type="text" class="form-control" id="busquedaTransaccion"
+                                placeholder="Buscar por depósito, envío o contacto">
+                        </div>
+
+                        <div id="listaTransacciones"></div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bottom-nav">
+        <a href="menu.html">
+            <i class="fa-solid fa-house"></i>
+            <span>Inicio</span>
+        </a>
+
+        <a href="deposit.html">
+            <i class="fa-solid fa-wallet"></i>
+            <span>Depósito</span>
+        </a>
+
+        <a href="sendmoney.html">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Enviar</span>
+        </a>
+
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="assets/js/script.js"></script>
+
+    <script>
+        // Funciones de transactions.html
+
+        $(document).ready(function () {
+            cargarTransaccionesPagina();
+
+            $("#busquedaTransaccion").on("input", filtrarTransacciones);
+        });
+
+        function cargarTransaccionesPagina() {
+            if ($("#listaTransacciones").length === 0) {
+                return;
+            }
+
+            const transacciones = obtenerTransacciones();
+
+            if (transacciones.length === 0) {
+                $("#listaTransacciones").html(`
+                <p class="text-center small-text mb-0">
+                    Aún no tienes transacciones registradas.
+                </p>
+            `);
+                return;
+            }
+
+            $("#listaTransacciones").html("");
+
+            transacciones.forEach(function (transaccion) {
+                $("#listaTransacciones").append(crearTransaccionHTML(transaccion));
+            });
+
+            $(".transaction-item").hide().fadeIn(400);
+        }
+
+        function filtrarTransacciones() {
+            const textoBusqueda = $("#busquedaTransaccion").val().toLowerCase();
+            const transacciones = obtenerTransacciones();
+
+            const transaccionesFiltradas = transacciones.filter(function (transaccion) {
+                return (
+                    transaccion.tipo.toLowerCase().includes(textoBusqueda) ||
+                    transaccion.descripcion.toLowerCase().includes(textoBusqueda) ||
+                    transaccion.fecha.toLowerCase().includes(textoBusqueda)
+                );
+            });
+
+            $("#listaTransacciones").html("");
+
+            if (transaccionesFiltradas.length === 0) {
+                $("#listaTransacciones").html(`
+                <p class="text-center small-text mb-0">
+                    No se encontraron transacciones.
+                </p>
+            `);
+                return;
+            }
+
+            transaccionesFiltradas.forEach(function (transaccion) {
+                $("#listaTransacciones").append(crearTransaccionHTML(transaccion));
+            });
+        }
+    </script>
+
+</body>
+
+</html>

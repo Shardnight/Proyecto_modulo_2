@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio de sesión | Alke Wallet</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <!-- Fontawesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+
+    <!-- Estilo css -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+
+    <header class="app-header text-center">
+        <h1>Alke Wallet</h1>
+    </header>
+
+    <main class="app-main">
+        <section class="container">
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-8 col-lg-5">
+                    <div class="glass-card">
+                        <a href="index.html" class="back-link">
+                            <i class="fa-solid fa-arrow-left"></i> Volver
+                        </a>
+
+                        <h2 class="text-center mb-3">Iniciar sesión</h2>
+                        <p class="text-center small-text mb-4">
+                            Ingresa con tu usuario y contraseña.
+                        </p>
+
+                        <div id="mensaje">
+
+                        </div>
+
+                        <form id="form-login">
+                            <div class="mb-3">
+                                <label for="usuario" class="form-label">Usuario</label>
+                                <input type="text" class="form-control" id="usuario" placeholder="Ejemplo: JuanPerez">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Contraseña</label>
+                                <input type="password" class="form-control" id="password" placeholder="Ejemplo: 1234">
+                            </div>
+
+                            <button type="submit" class="btn btn-light w-100 mt-3">
+                                Ingresar
+                            </button>
+                        </form>
+
+                        <p class="text-center pt-3 mb-0">
+                            ¿No tienes cuenta?
+                            <a href="register.html">Regístrate</a>
+                        </p>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer text-center">
+        <p>© 2026 Alke Wallet</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="assets/js/script.js"></script>
+
+    <script>
+        // Función login.html
+        $(document).ready(function () {
+            $("#form-login").on("submit", function (event) {
+                event.preventDefault();
+
+                const usuario = $("#usuario").val().trim();
+                const password = $("#password").val().trim();
+
+                if (usuario === "" || password === "") {
+                    mostrarMensaje("danger", "Debes ingresar usuario y contraseña.");
+                    return;
+                }
+
+                const usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+
+                const usuarioEncontrado = usuarios.find(function (item) {
+                    return item.usuario === usuario && item.password === password;
+                });
+
+                if (usuarioEncontrado) {
+                    localStorage.setItem("usuarioLogueado", JSON.stringify(usuarioEncontrado));
+
+                    if (localStorage.getItem("saldo_" + usuarioEncontrado.usuario) === null) {
+                        localStorage.setItem("saldo_" + usuarioEncontrado.usuario, "0");
+                    }
+
+                    if (localStorage.getItem("transacciones_" + usuarioEncontrado.usuario) === null) {
+                        localStorage.setItem("transacciones_" + usuarioEncontrado.usuario, JSON.stringify([]));
+                    }
+
+                    if (localStorage.getItem("contactos_" + usuarioEncontrado.usuario) === null) {
+                        localStorage.setItem("contactos_" + usuarioEncontrado.usuario, JSON.stringify([]));
+                    }
+
+                    mostrarMensaje("success", "Inicio de sesión exitoso.");
+
+                    setTimeout(function () {
+                        window.location.href = "menu.html";
+                    }, 1200);
+                } else {
+                    mostrarMensaje("danger", "Usuario y/o contraseña incorrectos.");
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

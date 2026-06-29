@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enviar dinero | Alke Wallet</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <!-- Fontawesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+
+    <!-- Estilo css-->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+
+    <header class="app-header d-flex justify-content-between align-items-center">
+        <a href="menu.html" class="btn btn-light btn-sm">
+            <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <h1>Enviar dinero</h1>
+        <button class="btn btn-danger btn-sm" id="logout">
+            <i class="fa-solid fa-power-off"></i>
+        </button>
+    </header>
+
+    <main class="app-main send-main">
+        <section class="container">
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-8 col-lg-5">
+
+                    <div class="balance-card mb-4">
+                        <p>Saldo disponible</p>
+                        <h2 class="saldo">$0</h2>
+                    </div>
+
+                    <div class="glass-card mb-4">
+                        <h2 class="mb-3">Nuevo contacto</h2>
+
+                        <form id="form-contacto">
+                            <div class="mb-3">
+                                <label for="nombreContacto" class="form-label">Nombre del contacto</label>
+                                <input type="text" class="form-control" id="nombreContacto"
+                                    placeholder="Ejemplo: Maria Muñoz">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="cuentaContacto" class="form-label">Cuenta</label>
+                                <input type="text" class="form-control" id="cuentaContacto"
+                                    placeholder="Ejemplo: xx-xxxxx-xxx">
+                            </div>
+
+                            <button type="submit" class="btn btn-outline-light w-100">
+                                Agregar nuevo contacto
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="glass-card">
+                        <h2 class="mb-3">Transferir</h2>
+
+                        <div id="mensaje"></div>
+
+                        <form id="form-transferencia">
+                            <div class="mb-3">
+                                <label for="buscarContacto" class="form-label">Buscar contacto</label>
+                                <input type="text" class="form-control" id="buscarContacto" list="listaContactos"
+                                    placeholder="Nombre del contacto">
+                                <datalist id="listaContactos"></datalist>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="montoTransferencia" class="form-label">Monto</label>
+                                <input type="number" class="form-control" id="montoTransferencia"
+                                    placeholder="Ejemplo: 5000">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="comentarioTransferencia" class="form-label">Asunto</label>
+                                <input type="text" class="form-control" id="comentarioTransferencia"
+                                    placeholder="Ejemplo: Pago almuerzo">
+                            </div>
+
+                            <button type="submit" class="btn btn-light w-100">
+                                Enviar dinero
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bottom-nav">
+        <a href="menu.html">
+            <i class="fa-solid fa-house"></i>
+            <span>Inicio</span>
+        </a>
+
+        <a href="deposit.html">
+            <i class="fa-solid fa-wallet"></i>
+            <span>Depósito</span>
+        </a>
+
+        <a href="transactions.html">
+            <i class="fa-solid fa-list"></i>
+            <span>Historial</span>
+        </a>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="assets/js/script.js"></script>
+
+    <script>
+        // Funciones de sendmoney.html
+
+        $(document).ready(function () {
+            cargarContactos();
+
+            $("#form-contacto").on("submit", agregarContacto);
+            $("#form-transferencia").on("submit", realizarTransferencia);
+        });
+
+        function obtenerContactos() {
+            const usuarioActual = obtenerUsuarioActual();
+
+            if (!usuarioActual) {
+                return [];
+            }
+
+            return JSON.parse(localStorage.getItem("contactos_" + usuarioActual.usuario)) || [];
+        }
+
+        function guardarContactos(contactos) {
+            const usuarioActual = obtenerUsuarioActual();
+
+            if (usuarioActual) {
+                localStorage.setItem("contactos_" + usuarioActual.usuario, JSON.stringify(contactos));
+            }
+        }
+
+        function agregarContacto(event) {
+            event.preventDefault();
+
+            const nombre = $("#nombreContacto").val().trim();
+            const cuenta = $("#cuentaContacto").val().trim();
+
+            if (nombre === "" || cuenta === "") {
+                mostrarMensaje("danger", "Debes ingresar nombre y cuenta del contacto.");
+                return;
+            }
+
+            let contactos = obtenerContactos();
+
+            const contactoExiste = contactos.some(function (contacto) {
+                return contacto.nombre.toLowerCase() === nombre.toLowerCase() ||
+                    contacto.cuenta.toLowerCase() === cuenta.toLowerCase();
+            });
+
+            if (contactoExiste) {
+                mostrarMensaje("warning", "Este contacto ya existe.");
+                return;
+            }
+
+            contactos.push({
+                nombre: nombre,
+                cuenta: cuenta
+            });
+
+            guardarContactos(contactos);
+            cargarContactos();
+
+            $("#form-contacto")[0].reset();
+
+            mostrarMensaje("success", "Contacto agregado correctamente.");
+        }
+
+        function cargarContactos() {
+            if ($("#listaContactos").length === 0) {
+                return;
+            }
+
+            const contactos = obtenerContactos();
+
+            $("#listaContactos").html("");
+
+            contactos.forEach(function (contacto) {
+                $("#listaContactos").append(`
+                <option value="${contacto.nombre}">
+            `);
+            });
+        }
+
+        function realizarTransferencia(event) {
+            event.preventDefault();
+
+            const nombreContacto = $("#buscarContacto").val().trim();
+            const monto = Number($("#montoTransferencia").val());
+            const comentario = $("#comentarioTransferencia").val().trim();
+
+            if (nombreContacto === "" || monto <= 0 || isNaN(monto)) {
+                mostrarMensaje("danger", "Debes ingresar contacto y monto válido.");
+                return;
+            }
+
+            const contactos = obtenerContactos();
+
+            const contactoEncontrado = contactos.find(function (contacto) {
+                return contacto.nombre.toLowerCase() === nombreContacto.toLowerCase();
+            });
+
+            if (!contactoEncontrado) {
+                mostrarMensaje("warning", "El contacto no existe. Primero debes agregarlo.");
+                return;
+            }
+
+            const saldoActual = obtenerSaldo();
+
+            if (monto > saldoActual) {
+                mostrarMensaje("danger", "Saldo insuficiente para realizar la transferencia.");
+                return;
+            }
+
+            const nuevoSaldo = saldoActual - monto;
+
+            guardarSaldo(nuevoSaldo);
+
+            registrarTransaccion(
+                "Envío",
+                "Envío a " + contactoEncontrado.nombre + ". " + comentario,
+                -monto
+            );
+
+            actualizarVistaSaldo();
+
+            $("#form-transferencia")[0].reset();
+
+            mostrarMensaje("success", "Transferencia realizada correctamente.");
+        }
+    </script>
+
+</body>
+
+</html>

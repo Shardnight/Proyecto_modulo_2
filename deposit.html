@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Depositar | Alke Wallet</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <!-- Fontawesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+
+    <!-- Estilo css-->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+
+    <header class="app-header d-flex justify-content-between align-items-center">
+        <a href="menu.html" class="btn btn-light btn-sm">
+            <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <h1>Depositar</h1>
+        <button class="btn btn-danger btn-sm" id="logout">
+            <i class="fa-solid fa-power-off"></i>
+        </button>
+    </header>
+
+    <main class="app-main">
+        <section class="container">
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-8 col-lg-5">
+
+                    <div class="balance-card mb-4">
+                        <p>Saldo actual</p>
+                        <h2 class="saldo">$0</h2>
+                    </div>
+
+                    <div class="glass-card">
+                        <h2 class="text-center mb-3">Realizar depósito</h2>
+                        <p class="text-center small-text mb-4">
+                            Ingresa el monto que deseas depositar a tu cuenta.
+                        </p>
+
+                        <div id="mensaje"></div>
+
+                        <form id="form-deposito">
+                            <div class="mb-3">
+                                <label for="montoDeposito" class="form-label">Monto</label>
+                                <input type="number" class="form-control" id="montoDeposito"
+                                    placeholder="Ejemplo: 10000">
+                            </div>
+
+                            <button type="submit" class="btn btn-light w-100">
+                                Realizar depósito
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bottom-nav">
+        <a href="menu.html">
+            <i class="fa-solid fa-house"></i>
+            <span>Inicio</span>
+        </a>
+
+        <a href="sendmoney.html">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Enviar</span>
+        </a>
+
+        <a href="transactions.html">
+            <i class="fa-solid fa-list"></i>
+            <span>Historial</span>
+        </a>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="assets/js/script.js"></script>
+
+    <script>
+        // Función de deposit.html
+        $(document).ready(function () {
+            $("#form-deposito").on("submit", function (event) {
+                event.preventDefault();
+
+                const monto = Number($("#montoDeposito").val());
+
+                if (monto <= 0 || isNaN(monto)) {
+                    mostrarMensaje("danger", "Debes ingresar un monto válido.");
+                    return;
+                }
+
+                const saldoActual = obtenerSaldo();
+                const nuevoSaldo = saldoActual + monto;
+
+                guardarSaldo(nuevoSaldo);
+
+                registrarTransaccion(
+                    "Depósito",
+                    "Depósito realizado en Alke Wallet",
+                    monto
+                );
+
+                actualizarVistaSaldo();
+
+                $("#form-deposito")[0].reset();
+
+                mostrarMensaje("success", "Depósito realizado correctamente.");
+            });
+        });
+    </script>
+
+</body>
+
+</html>

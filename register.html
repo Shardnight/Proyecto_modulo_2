@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro | Alke Wallet</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <!-- Fontawesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+
+    <!-- Estilo css -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+
+<body>
+
+    <header class="app-header text-center">
+        <h1>Alke Wallet</h1>
+    </header>
+
+    <main class="app-main">
+        <section class="container">
+            <div class="row justify-content-center">
+                <div class="col-12 col-md-8 col-lg-5">
+                    <div class="glass-card">
+                        <a href="index.html" class="back-link">
+                            <i class="fa-solid fa-arrow-left"></i> Volver
+                        </a>
+
+                        <h2 class="text-center mb-3">Crear cuenta</h2>
+                        <p class="text-center small-text mb-4">
+                            Regístrate para comenzar a usar wallet.
+                        </p>
+
+                        <div id="mensaje"></div>
+
+                        <form id="form-registro">
+                            <div class="mb-3">
+                                <label for="nombre" class="form-label">Nombre completo</label>
+                                <input type="text" class="form-control" id="nombre" placeholder="Ingrese su nombre">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="usuario" class="form-label">Usuario</label>
+                                <input type="text" class="form-control" id="usuario" placeholder="Cree un usuario">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Contraseña</label>
+                                <input type="password" class="form-control" id="password"
+                                    placeholder="Cree una contraseña">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="confirmar_password" class="form-label">Confirmar contraseña</label>
+                                <input type="password" class="form-control" id="confirmar_password"
+                                    placeholder="Repita la contraseña">
+                            </div>
+
+                            <button type="submit" class="btn btn-light w-100 mt-3">
+                                Registrarse
+                            </button>
+                        </form>
+
+                        <p class="text-center pt-3 mb-0">
+                            ¿Ya tienes cuenta?
+                            <a href="login.html">Inicia sesión</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer text-center">
+        <p>© 2026 Alke Wallet</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="assets/js/script.js"></script>
+
+    <script>
+        // Función register.html
+        $(document).ready(function () {
+            $("#form-registro").on("submit", function (event) {
+                event.preventDefault();
+
+                const nombre = $("#nombre").val().trim();
+                const usuario = $("#usuario").val().trim();
+                const password = $("#password").val().trim();
+                const confirmarPassword = $("#confirmar_password").val().trim();
+
+                if (nombre === "" || usuario === "" || password === "" || confirmarPassword === "") {
+                    mostrarMensaje("danger", "Todos los campos son obligatorios.");
+                    return;
+                }
+
+                if (password !== confirmarPassword) {
+                    mostrarMensaje("danger", "Las contraseñas no coinciden.");
+                    return;
+                }
+
+                let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+
+                const usuarioExiste = usuarios.some(function (item) {
+                    return item.usuario === usuario;
+                });
+
+                if (usuarioExiste) {
+                    mostrarMensaje("warning", "Ese usuario ya existe. Intenta con otro nombre.");
+                    return;
+                }
+
+                const nuevoUsuario = {
+                    nombre: nombre,
+                    usuario: usuario,
+                    password: password
+                };
+
+                usuarios.push(nuevoUsuario);
+                localStorage.setItem("usuarios", JSON.stringify(usuarios));
+
+                localStorage.setItem("saldo_" + usuario, "0");
+                localStorage.setItem("transacciones_" + usuario, JSON.stringify([]));
+                localStorage.setItem("contactos_" + usuario, JSON.stringify([]));
+
+                mostrarMensaje("success", "Registro exitoso. Redirigiendo al Inicio de sesión...");
+
+                setTimeout(function () {
+                    window.location.href = "login.html";
+                }, 1800);
+            });
+        });
+    </script>
+</body>
+
+</html>
